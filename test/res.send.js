@@ -229,6 +229,20 @@ describe('res', function(){
       .expect('ETag', '"foo"')
       .expect(200, 'hey', done)
     })
+
+    it('should accept ArrayBuffer', function(done){
+      var app = express();
+      app.use(function(req, res){
+        const encodedHey = new TextEncoder().encode('hey').buffer;
+        res.send(encodedHey);
+      })
+
+      request(app)
+        .get('/')
+        .expect('Content-Type', 'application/octet-stream')
+        .expect(utils.shouldHaveBody(Buffer.from('hey')))
+        .expect(200, done);
+    })
   })
 
   describe('.send(Object)', function(){

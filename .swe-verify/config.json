@@ -1,0 +1,14 @@
+{
+  "schema": "swe-verify/config@1",
+  "domain": "fullstack",
+  "vcs": "auto",
+  "runner": "local",
+  "artifactStore": "fs",
+  "telemetry": "off",
+  "scope": {
+    "include": ["lib/**", "examples/**"],
+    "exclude": ["test/**", "**/*.md"],
+    "languages": ["ts"]
+  },
+  "coverage": { "policy": "all-executable", "defensive": "warn", "waiverCapPct": 10 }
+}
