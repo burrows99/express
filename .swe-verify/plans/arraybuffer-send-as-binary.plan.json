@@ -3,27 +3,76 @@
   "id": "arraybuffer-send-as-binary",
   "intent": "res.send(ArrayBuffer) sends the raw bytes as application/octet-stream instead of silently serializing the ArrayBuffer to {} as application/json",
   "domain": "fullstack",
-  "scope": { "include": ["lib/response.js", "examples/arraybuffer-send/**"] },
+  "scope": {
+    "include": [
+      "lib/response.js",
+      "examples/arraybuffer-send/**"
+    ]
+  },
   "fixture": {
     "kind": "process",
     "language": "ts",
-    "program": "examples/arraybuffer-send/index.js",
+    "program": "index.js",
     "file": "examples/arraybuffer-send/index.js",
-    "ready": [ { "http": "http://127.0.0.1:{port}/", "status": 200, "timeoutMs": 15000 } ]
+    "ready": [
+      {
+        "http": "http://127.0.0.1:{port}/",
+        "status": 200,
+        "timeoutMs": 15000
+      }
+    ]
   },
   "steps": [
-    { "seq": 1, "driver": "api", "action": "get", "args": { "path": "/arraybuffer" } }
+    {
+      "seq": 1,
+      "driver": "api",
+      "action": "get",
+      "args": {
+        "path": "/arraybuffer"
+      }
+    }
   ],
   "assertions": [
-    { "id": "status-ok", "kind": "http-status", "afterStep": 1, "expect": { "status": 200 } },
-    { "id": "content-type-is-binary", "kind": "http-json", "afterStep": 1, "expect": { "path": "headers.content-type", "equals": "application/octet-stream" } },
-    { "id": "content-length-is-ten-bytes", "kind": "http-json", "afterStep": 1, "expect": { "path": "headers.content-length", "equals": "10" } }
+    {
+      "id": "status-ok",
+      "kind": "http-status",
+      "afterStep": 1,
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "id": "content-type-is-binary",
+      "kind": "http-json",
+      "afterStep": 1,
+      "expect": {
+        "path": "headers.content-type",
+        "equals": "application/octet-stream"
+      }
+    },
+    {
+      "id": "content-length-is-ten-bytes",
+      "kind": "http-json",
+      "afterStep": 1,
+      "expect": {
+        "path": "headers.content-length",
+        "equals": "10"
+      }
+    }
   ],
   "record": {
     "terminal": {
       "steps": [
-        { "caption": "the fix -- lib/response.js now converts a raw ArrayBuffer to a Buffer instead of falling through to res.json()", "command": "git diff HEAD~1 -- lib/response.js", "waitMs": 8000 },
-        { "caption": "regression test added for res.send(ArrayBuffer)", "command": "git diff HEAD~1 -- test/res.send.js", "waitMs": 8000 }
+        {
+          "caption": "the fix -- lib/response.js now converts a raw ArrayBuffer to a Buffer instead of falling through to res.json()",
+          "command": "git show 4542825c -- lib/response.js",
+          "waitMs": 8000
+        },
+        {
+          "caption": "regression test added for res.send(ArrayBuffer)",
+          "command": "git show 4542825c -- test/res.send.js",
+          "waitMs": 8000
+        }
       ]
     }
   }
